@@ -52,7 +52,7 @@ DailyCiney runs in the cloud at **https://dailyciney.dpdns.org**, so it stays up
 
 **Copying the PC's data to Neon:** double-click **`move-to-neon.cmd`**. It asks for Neon's connection string (Neon > your project > Connect) and your username (to make you an admin), stops DailyCiney while it copies, and starts it again. It replaces everything in the Neon database; the PC's own database is only read.
 
-Visitors can browse and sign up. Data sources can only be changed by members who are admins (see "Who can change data sources"), and the database console is off. For sign-in with Google, GitHub or Discord, set the `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (and GitHub/Discord) environment variables in Render and register `https://dailyciney.dpdns.org/api/auth/oauth/<provider>/callback` with each provider.
+Visitors can browse and sign up. Data sources can only be changed by admins (see "Who can change data sources"), and the database console is off. In the cloud nobody is "on this PC", so the owner's username goes in Render's `DAILYCINEY_ADMINS` setting (several names separated by commas); those members can always change data sources and choose other admins. For sign-in with Google, GitHub or Discord, set the `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (and GitHub/Discord) environment variables in Render and register `https://dailyciney.dpdns.org/api/auth/oauth/<provider>/callback` with each provider.
 
 #### Running it from this PC instead (Cloudflare Tunnel)
 Before the cloud version, the site ran from this PC through a Cloudflare Tunnel called `dailyciney`, which sends visitors to http://localhost:8080 without opening router ports. It's still here if needed; only one of the two should serve the domain at a time.

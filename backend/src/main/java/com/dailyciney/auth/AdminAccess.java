@@ -2,11 +2,15 @@ package com.dailyciney.auth;
 
 import com.dailyciney.model.AppUser;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Who may change Data sources (API keys, syncs): anyone using DailyCiney on the computer it runs on, and members
@@ -15,6 +19,9 @@ import java.util.Locale;
  * <p>"On this computer" means the request comes from this machine, to a localhost address, without having passed
  * through a proxy or tunnel. A tunnel (such as Cloudflare Tunnel) also connects from this machine, so requests
  * carrying a forwarding header, or addressed to a public host name, don't count as local.
+ *
+ * <p>In the cloud nobody is "on this computer", so the owner is named in DAILYCINEY_ADMINS (usernames, separated by
+ * commas): those members can always change Data sources and choose other admins.
  */
 @Component
 public class AdminAccess {
@@ -22,6 +29,21 @@ public class AdminAccess {
     private static final List<String> PROXY_HEADERS = List.of(
             "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "Forwarded", "X-Real-IP",
             "CF-Connecting-IP", "CF-Ray", "CF-Visitor", "True-Client-IP", "Cdn-Loop");
+
+    private final Set<String> owners;
+
+    public AdminAccess(@Value("${dailyciney.admins:}") String owners) {
+        this.owners = Arrays.stream(owners == null ? new String[0] : owners.split(","))
+                .map(o -> o.strip().replaceFirst("^@", "").toLowerCase(Locale.ROOT))
+                .filter(o -> !o.isEmpty())
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /** True for a member named in DAILYCINEY_ADMINS. */
+    public boolean isOwner(AppUser user) {
+        return user != null && user.getUsername() != null
+                && owners.contains(user.getUsername().toLowerCase(Locale.ROOT));
+    }
 
     /** True for a request made on the computer DailyCiney runs on (not through a tunnel or proxy). */
     public boolean isLocal(HttpServletRequest request) {
@@ -35,7 +57,7 @@ public class AdminAccess {
     }
 
     public boolean canManage(HttpServletRequest request, AppUser user) {
-        return isLocal(request) || (user != null && user.isSiteAdmin());
+        return isLocal(request) || (user != null && user.isSiteAdmin()) || isOwner(user);
     }
 
     /** Throws 403 unless the request may change Data sources. */

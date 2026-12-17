@@ -79,6 +79,7 @@ public class AdminController {
         List<String> admins = canManage
                 ? userRepository.findBySiteAdminTrueOrderByUsernameAsc().stream().map(AppUser::getUsername).toList()
                 : List.of();
-        return new AccessDto(canManage, adminAccess.isLocal(request), user != null && user.isSiteAdmin(), admins);
+        boolean admin = user != null && (user.isSiteAdmin() || adminAccess.isOwner(user));
+        return new AccessDto(canManage, adminAccess.isLocal(request), admin, admins);
     }
 }
