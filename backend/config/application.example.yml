@@ -1,0 +1,27 @@
+# Sign-in keys for DailyCiney.
+# 1. Copy this file to backend/config/application.yml (same folder). That copy is ignored by git, so your secrets stay local.
+# 2. Fill in the providers you want. Leave the others empty and their buttons stay hidden.
+# 3. Restart the backend.
+#
+# Callback addresses to register (for local development on port 5173):
+#   Google  -> http://localhost:5173/api/auth/oauth/google/callback
+#   GitHub  -> http://localhost:5173/api/auth/oauth/github/callback
+#   Discord -> http://localhost:5173/api/auth/oauth/discord/callback
+#
+# Where to get keys:
+#   Google:  https://console.cloud.google.com/apis/credentials  (OAuth client ID, type "Web application")
+#   GitHub:  https://github.com/settings/developers  (New OAuth App)
+#   Discord: https://discord.com/developers/applications  (your app > OAuth2)
+
+dailyciney:
+  auth:
+    oauth:
+      google:
+        client-id: ""
+        client-secret: ""
+      github:
+        client-id: ""
+        client-secret: ""
+      discord:
+        client-id: ""
+        client-secret: ""

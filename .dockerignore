@@ -1,0 +1,14 @@
+.git
+**/node_modules
+frontend/dist
+frontend/*.tsbuildinfo
+backend/build
+backend/.gradle
+backend/bin
+backend/out
+backend/data
+backend/config/application.yml
+backend/config/application.properties
+tunnel
+*.cmd
+*.ps1

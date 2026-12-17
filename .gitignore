@@ -1,0 +1,25 @@
+# Sign-in secrets (copy backend/config/application.example.yml to this name)
+backend/config/application.yml
+backend/config/application.properties
+
+# Cloudflare Tunnel: cloudflared and its token (tunnel-setup.cmd)
+tunnel/
+
+# Local database
+backend/data/
+
+# Build output
+backend/build/
+backend/.gradle/
+backend/bin/
+backend/out/
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+# Editors and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

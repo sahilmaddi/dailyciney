@@ -1,0 +1,79 @@
+server:
+  # Render (and most hosts) say which port to use in PORT; on the PC it is 8080.
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: dailyciney-backend
+  datasource:
+    # Only one backend can open this file at a time. "The file is locked" means another
+    # DailyCiney backend (or the H2 console in another app) is still running - stop it first.
+    url: jdbc:h2:file:./data/dailyciney;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  h2:
+    console:
+      # Off, so the database can't be opened from a browser once DailyCiney is on the internet.
+      # To look inside the database on this PC, set this to true while DailyCiney is only on your PC.
+      enabled: false
+      path: /h2-console
+  web:
+    resources:
+      # The built website (frontend/dist, made by start.cmd) is served from http://localhost:8080 as well,
+      # so DailyCiney runs as one program. In development, start-dev.cmd serves it from :5173 instead.
+      static-locations: classpath:/static/,file:${DAILYCINEY_SITE_DIR:../frontend/dist/}
+      cache:
+        cachecontrol:
+          no-cache: true
+
+dailyciney:
+  tmdb:
+    base-url: https://api.themoviedb.org/3
+    image-base-url: https://image.tmdb.org/t/p/w500
+    backdrop-base-url: https://image.tmdb.org/t/p/w1280
+    api-key: ${TMDB_API_KEY:}
+    bearer-token: ${TMDB_BEARER_TOKEN:}
+    max-pages-per-window: 25
+  wikidata:
+    sparql-url: https://query.wikidata.org/sparql
+  sync:
+    # Daily live sync (TMDB if a key is set, otherwise the free Wikipedia world feed). "-" disables it.
+    auto-cron: "0 0 6 * * *"
+    # Re-buckets films into Today / In Theatres / Upcoming just after midnight. "-" disables it.
+    bucket-refresh-cron: "0 1 0 * * *"
+    # true: real live data only (starter catalog is just an offline fallback). false: starter catalog, no network.
+    boot-live-sync: true
+  auth:
+    # The address people open DailyCiney at. Sign-in providers send people back to
+    # <public-url>/api/auth/oauth/<provider>/callback, so register exactly that address with each provider.
+    public-url: ${DAILYCINEY_PUBLIC_URL:http://localhost:5173}
+    # Sign in with Google, GitHub or Discord. A button only appears once its client id and secret are set.
+    # Don't put real secrets in this file: copy backend/config/application.example.yml to
+    # backend/config/application.yml (ignored by git) or use the environment variables below.
+    oauth:
+      google:
+        client-id: ${GOOGLE_CLIENT_ID:}
+        client-secret: ${GOOGLE_CLIENT_SECRET:}
+      github:
+        client-id: ${GITHUB_CLIENT_ID:}
+        client-secret: ${GITHUB_CLIENT_SECRET:}
+      discord:
+        client-id: ${DISCORD_CLIENT_ID:}
+        client-secret: ${DISCORD_CLIENT_SECRET:}
+  # Streaming recommendations: picks are ranked by the built-in recommender; with an Anthropic API key
+  # (Data sources) Claude re-ranks them and writes the reasons.
+  ai:
+    model: ${DAILYCINEY_AI_MODEL:claude-haiku-5-5}
+    anthropic-url: https://api.anthropic.com/v1/messages
+  # "All on streaming", direct links and "Leaving soon" on the Streaming page. Direct links and Leaving soon need a
+  # Streaming Availability key (Data sources); DailyCiney makes at most this many of its requests a day.
+  streaming-availability:
+    daily-limit: 100

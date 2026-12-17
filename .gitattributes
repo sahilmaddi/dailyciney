@@ -1,0 +1,7 @@
+# Line endings: Windows scripts keep CRLF, the Unix gradle wrapper keeps LF, everything else is normalised.
+* text=auto
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+backend/gradlew text eol=lf
+*.jar binary

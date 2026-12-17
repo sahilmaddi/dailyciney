@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/*
+ * DailyCiney theme: deep petrol teal with a warm tangerine, the teal-and-orange of a film colour grade.
+ * The zinc and amber scales are re-tuned here so every component picks up the theme.
+ */
+@theme {
+  --font-sans: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Big Shoulders Display Variable', 'Arial Narrow', 'Segoe UI', sans-serif;
+
+  --color-zinc-50: #f2f8f9;
+  --color-zinc-100: #e6eff0;
+  --color-zinc-200: #cedcde;
+  --color-zinc-300: #aec0c3;
+  --color-zinc-400: #869b9e;
+  --color-zinc-500: #62787b;
+  --color-zinc-600: #465d60;
+  --color-zinc-700: #2a4245;
+  --color-zinc-800: #173033;
+  --color-zinc-900: #0b2225;
+  --color-zinc-950: #05171a;
+
+  --color-amber-200: #fed8ae;
+  --color-amber-300: #ffb876;
+  --color-amber-400: #fe9647;
+  --color-amber-500: #ed742c;
+  --color-amber-950: #3a1a08;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-zinc-950);
+    color: var(--color-zinc-100);
+    font-feature-settings: 'ss01', 'cv11';
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-amber-400);
+    outline-offset: 2px;
+  }
+}
+
+/* Marquee display type: condensed, tall, used for dates and headings. */
+.font-display,
+.font-editorial {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+/* Numbers that line up in tables and counters (kept in the body face, not monospace). */
+.font-mono-code,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Poster placeholder shimmer while an image loads */
+@keyframes poster-shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+.poster-loading {
+  background: linear-gradient(100deg, #0b2225 30%, #173033 50%, #0b2225 70%);
+  background-size: 200% 100%;
+  animation: poster-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Horizontal poster rails: scroll with snap, hide the scrollbar on touch devices */
+.rail {
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.rail > * {
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a4245;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #465d60;
+}
