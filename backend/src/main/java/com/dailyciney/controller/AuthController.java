@@ -53,6 +53,16 @@ public class AuthController {
         return memberService.updateProfile(user, req);
     }
 
+    /** Body for deleting your account: your username to confirm, and your password if you have one. */
+    public record DeleteAccountRequest(String username, String password) {}
+
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteAccount(@AuthUser AppUser user, @RequestBody DeleteAccountRequest req,
+                                              HttpServletResponse response) {
+        authService.deleteAccount(user, req.username(), req.password(), response);
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/me/password")
     public ResponseEntity<Void> changePassword(@AuthUser AppUser user, @Valid @RequestBody ChangePasswordRequest req,
                                                HttpServletRequest request) {

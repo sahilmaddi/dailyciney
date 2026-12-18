@@ -21,6 +21,10 @@ export function SettingsPage() {
   const [newPassword, setNewPassword] = useState('');
   const [passwordMsg, setPasswordMsg] = useState<string | null>(null);
   const [connectionMsg, setConnectionMsg] = useState<string | null>(null);
+  const [deleteName, setDeleteName] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteMsg, setDeleteMsg] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!me) return;
@@ -88,6 +92,22 @@ export function SettingsPage() {
       setConnectionMsg(`${label} is disconnected.`);
     } catch (err) {
       setConnectionMsg(err instanceof Error ? err.message : 'Could not disconnect.');
+    }
+  }
+
+  async function deleteAccount(e: React.FormEvent) {
+    e.preventDefault();
+    if (!me) return;
+    setDeleteMsg(null);
+    setDeleting(true);
+    try {
+      await api.deleteAccount(deleteName, me.hasPassword ? deletePassword : undefined);
+      await signOut().catch(() => undefined);
+      go('home');
+    } catch (err) {
+      setDeleteMsg(err instanceof Error ? err.message : 'Could not delete the account.');
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -269,6 +289,35 @@ export function SettingsPage() {
           Sign out
         </button>
       </div>
+
+      <form onSubmit={deleteAccount} className="mt-10 space-y-3 border-t border-zinc-800 pt-6">
+        <h2 className="font-display text-2xl font-bold text-zinc-100">Delete account</h2>
+        <p className="text-sm text-zinc-400">
+          This deletes your profile, diary, ratings, reviews, comments, lists, likes, follows and connected sign-in accounts
+          for good. It can't be undone.
+        </p>
+        <label className="block text-sm text-zinc-300">
+          Type your username, <span className="font-medium text-zinc-100">{me.username}</span>, to confirm
+          <input
+            value={deleteName}
+            onChange={(e) => setDeleteName(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            className={`${field} mt-1`}
+          />
+        </label>
+        {me.hasPassword && (
+          <input type="password" autoComplete="current-password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} placeholder="Your password" className={field} />
+        )}
+        {deleteMsg && <p className="text-sm text-red-300">{deleteMsg}</p>}
+        <button
+          type="submit"
+          disabled={deleting || deleteName.trim().replace(/^@/, '').toLowerCase() !== me.username.toLowerCase() || (me.hasPassword && !deletePassword)}
+          className="rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {deleting ? 'Deleting…' : 'Delete my account'}
+        </button>
+      </form>
     </div>
   );
 }

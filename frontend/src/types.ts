@@ -192,11 +192,11 @@ export interface UserRef {
   id: number;
   username: string;
   displayName: string;
-  /** Photo from a connected Google/GitHub/Discord account; null shows the initial. */
+  /** Photo from a connected Google/Facebook/GitHub/Discord account; null shows the initial. */
   avatarUrl?: string | null;
 }
 
-export type OAuthProviderId = 'google' | 'github' | 'discord';
+export type OAuthProviderId = 'google' | 'facebook' | 'github' | 'discord';
 
 export interface OAuthProviderInfo {
   id: OAuthProviderId;
@@ -216,7 +216,7 @@ export interface Me extends UserRef {
   bio?: string | null;
   favoriteMovieIds: number[];
   createdAt: string;
-  /** False for accounts made with Google/GitHub/Discord that haven't set a password. */
+  /** False for accounts made with Google/Facebook/GitHub/Discord that haven't set a password. */
   hasPassword: boolean;
   connections: Connection[];
   /** Two-letter country the member browses and streams from. */

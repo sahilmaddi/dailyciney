@@ -4,6 +4,8 @@ import com.dailyciney.model.AppUser;
 import com.dailyciney.model.AuthSession;
 import com.dailyciney.repository.AppUserRepository;
 import com.dailyciney.repository.AuthSessionRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -43,6 +45,8 @@ public class AuthService {
     private static final String REQUEST_ATTR = AuthService.class.getName() + ".user";
 
     private final AppUserRepository userRepository;
+    @PersistenceContext
+    private EntityManager entityManager;
     private final AuthSessionRepository sessionRepository;
     private final PasswordHasher passwordHasher;
     private final SecureRandom random = new SecureRandom();
@@ -115,6 +119,40 @@ public class AuthService {
     @Transactional
     public void signOut(HttpServletRequest request, HttpServletResponse response) {
         readToken(request).ifPresent(token -> sessionRepository.deleteByTokenHash(sha256(token)));
+        clearCookie(response);
+    }
+
+    /**
+     * Deletes the member and everything that belongs to them (diary, reviews, lists, likes, follows, sessions,
+     * connected accounts). The database removes those rows with the member; counts on other people's reviews and
+     * lists are lowered first. Members with a password must give it; everyone types their username to confirm.
+     */
+    @Transactional
+    public void deleteAccount(AppUser user, String confirmUsername, String password, HttpServletResponse response) {
+        AppUser fresh = userRepository.findById(user.getId()).orElseThrow(ApiException::unauthorized);
+        if (confirmUsername == null || !confirmUsername.strip().replaceFirst("^@", "").equalsIgnoreCase(fresh.getUsername())) {
+            throw ApiException.badRequest("Type your username to confirm.");
+        }
+        if (fresh.hasPassword() && (password == null || !passwordHasher.matches(password, fresh.getPasswordHash()))) {
+            throw ApiException.badRequest("Your password is not right.");
+        }
+        Long id = fresh.getId();
+        entityManager.createNativeQuery("""
+                UPDATE film_lists SET like_count = GREATEST(like_count
+                    - (SELECT COUNT(*) FROM list_likes l WHERE l.list_id = film_lists.id AND l.user_id = :id), 0)
+                WHERE id IN (SELECT list_id FROM list_likes WHERE user_id = :id)""").setParameter("id", id).executeUpdate();
+        entityManager.createNativeQuery("""
+                UPDATE log_entries SET
+                    like_count = GREATEST(like_count
+                        - (SELECT COUNT(*) FROM review_likes r WHERE r.entry_id = log_entries.id AND r.user_id = :id), 0),
+                    comment_count = GREATEST(comment_count
+                        - (SELECT COUNT(*) FROM review_comments c WHERE c.entry_id = log_entries.id AND c.user_id = :id), 0)
+                WHERE id IN (SELECT entry_id FROM review_likes WHERE user_id = :id
+                             UNION SELECT entry_id FROM review_comments WHERE user_id = :id)""")
+                .setParameter("id", id).executeUpdate();
+        entityManager.flush();
+        entityManager.createNativeQuery("DELETE FROM app_users WHERE id = :id").setParameter("id", id).executeUpdate();
+        entityManager.clear();
         clearCookie(response);
     }
 

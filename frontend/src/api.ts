@@ -307,6 +307,10 @@ export const api = {
   changePassword(currentPassword: string | undefined, newPassword: string): Promise<void> {
     return request<void>('/api/me/password', json('PUT', { currentPassword: currentPassword || undefined, newPassword }));
   },
+  /** Deletes the account and everything in it. password is needed only when the account has one. */
+  deleteAccount(username: string, password?: string): Promise<void> {
+    return request<void>('/api/me', json('DELETE', { username, password: password || undefined }));
+  },
   providers(): Promise<OAuthProviderInfo[]> {
     return request<OAuthProviderInfo[]>('/api/auth/providers');
   },

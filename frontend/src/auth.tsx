@@ -23,13 +23,13 @@ interface AuthState {
   openAuth: (mode: 'signin' | 'signup', reason?: string) => void;
   /** Sign-in providers the server knows about (enabled ones have keys configured). */
   providers: OAuthProviderInfo[];
-  /** Leaves the page to sign in (or, when signed in, connect) with Google/GitHub/Discord. */
+  /** Leaves the page to sign in (or, when signed in, connect) with Google/Facebook/GitHub/Discord. */
   continueWith: (provider: OAuthProviderId) => void;
 }
 
-const PROVIDER_LABELS: Record<string, string> = { google: 'Google', github: 'GitHub', discord: 'Discord' };
+const PROVIDER_LABELS: Record<string, string> = { google: 'Google', facebook: 'Facebook', github: 'GitHub', discord: 'Discord' };
 
-/** Turns the ?auth=... the server adds after a Google/GitHub/Discord round trip into a message. */
+/** Turns the ?auth=... the server adds after a Google/Facebook/GitHub/Discord round trip into a message. */
 function readAuthResult(): { tone: 'ok' | 'error'; text: string } | null {
   const params = new URLSearchParams(window.location.search);
   const status = params.get('auth');

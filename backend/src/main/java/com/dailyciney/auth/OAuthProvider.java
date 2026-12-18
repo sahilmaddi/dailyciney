@@ -19,9 +19,28 @@ public enum OAuthProvider {
             "openid email profile", true) {
         @Override
         Profile profile(JsonNode j) {
-            String email = text(j, "email");
+            // Google says whether it has checked the address; an unchecked one is never shown or trusted.
+            JsonNode verified = j == null ? null : j.get("email_verified");
+            String email = verified != null && (verified.asBoolean(false) || "true".equals(verified.asText()))
+                    ? text(j, "email") : null;
             String name = text(j, "name");
             return new Profile(text(j, "sub"), email, name, localPart(email), text(j, "picture"));
+        }
+    },
+
+    FACEBOOK("facebook", "Facebook",
+            "https://www.facebook.com/dialog/oauth",
+            "https://graph.facebook.com/oauth/access_token",
+            "https://graph.facebook.com/me?fields=id,name,email,picture.width(128).height(128)",
+            "public_profile email", false) {
+        @Override
+        Profile profile(JsonNode j) {
+            String email = text(j, "email");
+            String name = text(j, "name");
+            JsonNode data = j == null ? null : j.path("picture").path("data");
+            String picture = data == null || data.path("is_silhouette").asBoolean(false) ? null : text(data, "url");
+            return new Profile(text(j, "id"), email == null ? name : email, name,
+                    email != null ? localPart(email) : name, picture);
         }
     },
 

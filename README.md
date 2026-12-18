@@ -29,7 +29,8 @@ Fullstack **Java 21 (Spring Boot 3.5 + JPA + H2)** and **React 19 + TypeScript +
   - **Lists:** make ranked or unranked lists with notes per film, add films from any film page, and like other people's lists.
   - **Members & activity:** follow people, see a feed of what they watched, rated, reviewed and listed, and browse members.
   - **Profiles:** four favourite films, bio, stats (films, this year, lists, following, followers), rating spread, and tabs for diary, reviews, films, watchlist, likes, lists and network. Change your name, bio, favourites and password in Settings.
-  - **Sign in with Google, GitHub or Discord** (once their keys are added, see below), or with a username and password. A member can connect several of these in Settings, and accounts made with Google/GitHub/Discord can add a password later. Photos from those accounts are used as profile pictures.
+  - **Sign in with Google, Facebook, GitHub or Discord** (once their keys are added, see below), or with a username and password. A member can connect several of these in Settings, and accounts made with them can add a password later. Photos from those accounts are used as profile pictures.
+  - **Delete account** (Settings) deletes a member and everything they added. The privacy policy is at `/privacy.html`, linked at the bottom of every page.
   - Accounts are stored in the same local H2 database. Passwords are hashed (PBKDF2) and sessions use an HttpOnly cookie.
 
 ## Running Locally
@@ -39,7 +40,7 @@ Double-click **`start.cmd`**. It builds the website the first time (and again wh
 
 To have DailyCiney start by itself when you sign in to Windows, run **`autostart-on.cmd`** once (it starts without opening the browser). `autostart-off.cmd` undoes it.
 
-Sign-in with Google, GitHub or Discord sends people back to the address DailyCiney runs at. `start.cmd` uses http://localhost:8080, so register `http://localhost:8080/api/auth/oauth/<provider>/callback` with each provider too (or set `dailyciney.auth.public-url` in `backend/config/application.yml`).
+Sign-in with Google, Facebook, GitHub or Discord sends people back to the address DailyCiney runs at. `start.cmd` uses http://localhost:8080, so register `http://localhost:8080/api/auth/oauth/<provider>/callback` with each provider too (or set `dailyciney.auth.public-url` in `backend/config/application.yml`).
 
 ### Online at https://dailyciney.dpdns.org (in the cloud)
 DailyCiney runs in the cloud at **https://dailyciney.dpdns.org**, so it stays up when this PC is off. Everything it uses is free and needs no card:
@@ -53,7 +54,7 @@ DailyCiney runs in the cloud at **https://dailyciney.dpdns.org**, so it stays up
 
 **Copying the PC's data to Neon:** double-click **`move-to-neon.cmd`**. It asks for Neon's connection string (Neon > your project > Connect) and your username (to make you an admin), stops DailyCiney while it copies, and starts it again. It replaces everything in the Neon database; the PC's own database is only read.
 
-Visitors can browse and sign up. Data sources can only be changed by admins (see "Who can change data sources"), and the database console is off. In the cloud nobody is "on this PC", so the owner's username goes in Render's `DAILYCINEY_ADMINS` setting (several names separated by commas); those members can always change data sources and choose other admins. For sign-in with Google, GitHub or Discord, set the `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (and GitHub/Discord) environment variables in Render and register `https://dailyciney.dpdns.org/api/auth/oauth/<provider>/callback` with each provider.
+Visitors can browse and sign up. Data sources can only be changed by admins (see "Who can change data sources"), and the database console is off. In the cloud nobody is "on this PC", so the owner goes in Render's `DAILYCINEY_ADMINS` setting: a username, or a Google email address, which matches whoever signs in with that Google account (Google must have confirmed the address). Separate several with commas. Those members can always change data sources and choose other admins. For sign-in with Google, Facebook, GitHub or Discord, set the `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (and `FACEBOOK_`, `GITHUB_`, `DISCORD_`) environment variables in Render and register `https://dailyciney.dpdns.org/api/auth/oauth/<provider>/callback` with each provider.
 
 #### Running it from this PC instead (Cloudflare Tunnel)
 Before the cloud version, the site ran from this PC through a Cloudflare Tunnel called `dailyciney`, which sends visitors to http://localhost:8080 without opening router ports. It's still here if needed; only one of the two should serve the domain at a time.
@@ -97,7 +98,7 @@ Tests use an in-memory database and the starter catalog, so they need no interne
 | `TMDB_BEARER_TOKEN` / `TMDB_API_KEY` | empty | Optional TMDB credentials (can also be set in the UI). |
 | `DAILYCINEY_AI_MODEL` | `claude-haiku-5-5` | Claude model used for streaming picks when an Anthropic key is set. |
 
-## Sign in with Google, GitHub or Discord
+## Sign in with Google, Facebook, GitHub or Discord
 The buttons stay greyed out (and are hidden in a production build) until you add each provider's keys. Add only the ones you want.
 
 1. Create an OAuth app with the provider and register its callback address:
@@ -105,6 +106,7 @@ The buttons stay greyed out (and are hidden in a production build) until you add
    | Provider | Where | Callback address to register |
    | --- | --- | --- |
    | Google | [Google Cloud console > Credentials](https://console.cloud.google.com/apis/credentials) > Create OAuth client ID > Web application | `http://localhost:5173/api/auth/oauth/google/callback` |
+   | Facebook | [Meta for Developers](https://developers.facebook.com/apps) > Create app > Authenticate and request data from users with Facebook Login > Facebook Login settings > Valid OAuth Redirect URIs. To let everyone use it, add the privacy policy (`/privacy.html`) and data deletion instructions (the same page) in App settings > Basic, then publish the app | `http://localhost:5173/api/auth/oauth/facebook/callback` |
    | GitHub | [GitHub > Settings > Developer settings > OAuth Apps](https://github.com/settings/developers) > New OAuth App | `http://localhost:5173/api/auth/oauth/github/callback` |
    | Discord | [Discord Developer Portal](https://discord.com/developers/applications) > your app > OAuth2 > Redirects | `http://localhost:5173/api/auth/oauth/discord/callback` |
 
@@ -113,7 +115,7 @@ The buttons stay greyed out (and are hidden in a production build) until you add
 
 When you host the app somewhere else, set `DAILYCINEY_PUBLIC_URL` (for example `https://dailyciney.example.com`) and register `<that address>/api/auth/oauth/<provider>/callback` instead. With an `https` address the sign-in cookies are marked Secure.
 
-How it works: the backend runs the OAuth 2.0 authorization-code flow itself (no extra libraries). A random `state` tied to your browser by a short-lived cookie stops forged callbacks, Google also uses PKCE, and people are only ever sent back to pages inside DailyCiney. A Google/GitHub/Discord account is matched by its account id, never by email, so nobody can take over a member by using the same email address.
+How it works: the backend runs the OAuth 2.0 authorization-code flow itself (no extra libraries). A random `state` tied to your browser by a short-lived cookie stops forged callbacks, Google also uses PKCE, and people are only ever sent back to pages inside DailyCiney. A Google/Facebook/GitHub/Discord account is matched by its account id, never by email, so nobody can take over a member by using the same email address.
 
 ## Ratings from other sites
 Ratings update by themselves after every sync and poster check (and at start-up), or straight away with **Refresh ratings now** in Data sources.

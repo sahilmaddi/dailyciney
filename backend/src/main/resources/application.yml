@@ -58,13 +58,16 @@ dailyciney:
     # The address people open DailyCiney at. Sign-in providers send people back to
     # <public-url>/api/auth/oauth/<provider>/callback, so register exactly that address with each provider.
     public-url: ${DAILYCINEY_PUBLIC_URL:http://localhost:5173}
-    # Sign in with Google, GitHub or Discord. A button only appears once its client id and secret are set.
+    # Sign in with Google, Facebook, GitHub or Discord. A button only appears once its client id and secret are set.
     # Don't put real secrets in this file: copy backend/config/application.example.yml to
     # backend/config/application.yml (ignored by git) or use the environment variables below.
     oauth:
       google:
         client-id: ${GOOGLE_CLIENT_ID:}
         client-secret: ${GOOGLE_CLIENT_SECRET:}
+      facebook:
+        client-id: ${FACEBOOK_CLIENT_ID:}
+        client-secret: ${FACEBOOK_CLIENT_SECRET:}
       github:
         client-id: ${GITHUB_CLIENT_ID:}
         client-secret: ${GITHUB_CLIENT_SECRET:}

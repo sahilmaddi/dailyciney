@@ -283,6 +283,10 @@ function Shell() {
         <button type="button" onClick={() => setDataModalOpen(true)} className="hover:text-zinc-300">
           Data sources
         </button>
+        <span className="mx-3" />
+        <a href="/privacy.html" className="hover:text-zinc-300">
+          Privacy
+        </a>
         {syncState?.message && <p className="mt-2">{syncState.message}</p>}
       </footer>
 
