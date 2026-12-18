@@ -27,7 +27,7 @@ public final class SocialDtos {
     public record MeDto(Long id, String username, String displayName, String bio,
                         List<Long> favoriteMovieIds, Instant createdAt, String avatarUrl,
                         boolean hasPassword, List<ConnectionDto> connections,
-                        String region, List<Integer> streamingProviders) {}
+                        String region, List<Integer> streamingProviders, String phone) {}
 
     /** Region and streaming services; either may be left out to keep the saved value. */
     public record StreamingPrefsRequest(@Pattern(regexp = "^[A-Za-z]{2}$|^$") String region,

@@ -113,7 +113,7 @@ export function SettingsPage() {
 
   const field =
     'w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none';
-  const signInMethods = me.connections.length + (me.hasPassword ? 1 : 0);
+  const signInMethods = me.connections.length + (me.hasPassword ? 1 : 0) + (me.phone ? 1 : 0);
   // Providers to list: every configured one, plus any already connected (even if its keys were removed since).
   const providerRows = providers.filter((p) => p.enabled || me.connections.some((c) => c.provider === p.id));
 
@@ -214,11 +214,21 @@ export function SettingsPage() {
         </button>
       </form>
 
-      {providerRows.length > 0 && (
+      {(providerRows.length > 0 || me.phone) && (
         <section className="mt-10 border-t border-zinc-800 pt-6">
           <h2 className="font-display text-2xl font-bold text-zinc-100">Sign-in methods</h2>
-          <p className="mt-1 text-sm text-zinc-400">Connect an account to sign in with one click.</p>
+          {providerRows.length > 0 && <p className="mt-1 text-sm text-zinc-400">Connect an account to sign in with one click.</p>}
           <ul className="mt-4 divide-y divide-zinc-800 rounded-xl ring-1 ring-zinc-800">
+            {me.phone && (
+              <li className="flex items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-zinc-100">Mobile number</p>
+                  <p className="truncate text-xs text-zinc-400">
+                    {me.phone.replace(/^\+91(\d{5})(\d{5})$/, '+91 $1 $2')} · sign in with a texted code
+                  </p>
+                </div>
+              </li>
+            )}
             {providerRows.map((p) => {
               const connection = me.connections.find((c) => c.provider === p.id);
               const lastMethod = !!connection && signInMethods <= 1;
@@ -263,7 +273,7 @@ export function SettingsPage() {
         <h2 className="font-display text-2xl font-bold text-zinc-100">{me.hasPassword ? 'Password' : 'Set a password'}</h2>
         {!me.hasPassword && (
           <p className="text-sm text-zinc-400">
-            You sign in with {me.connections.map((c) => c.label).join(' and ') || 'a connected account'}. Add a password to also sign in
+            You sign in with {[...(me.phone ? ['your mobile number'] : []), ...me.connections.map((c) => c.label)].join(' and ') || 'a connected account'}. Add a password to also sign in
             with @{me.username}.
           </p>
         )}

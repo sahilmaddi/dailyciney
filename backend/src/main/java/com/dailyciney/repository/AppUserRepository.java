@@ -21,6 +21,8 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     boolean existsByUsername(String username);
 
+    Optional<AppUser> findByPhone(String phone);
+
     @Query("SELECT u FROM AppUser u WHERE LOWER(u.username) LIKE :q OR LOWER(u.displayName) LIKE :q")
     Page<AppUser> search(@Param("q") String likePattern, Pageable pageable);
 

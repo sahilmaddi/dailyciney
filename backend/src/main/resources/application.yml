@@ -74,6 +74,12 @@ dailyciney:
       discord:
         client-id: ${DISCORD_CLIENT_ID:}
         client-secret: ${DISCORD_CLIENT_SECRET:}
+  # Sign-in with a mobile number: Message Central's VerifyNow texts a code (Indian numbers). The button appears once
+  # the customer ID and password from the Message Central console are set. daily-limit caps texts a day for the site.
+  sms:
+    customer-id: ${DAILYCINEY_SMS_CUSTOMER_ID:}
+    password: ${DAILYCINEY_SMS_PASSWORD:}
+    daily-limit: ${DAILYCINEY_SMS_DAILY_LIMIT:50}
   # Streaming recommendations: picks are ranked by the built-in recommender; with an Anthropic API key
   # (Data sources) Claude re-ranks them and writes the reasons.
   ai:

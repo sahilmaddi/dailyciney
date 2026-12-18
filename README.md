@@ -29,6 +29,7 @@ Fullstack **Java 21 (Spring Boot 3.5 + JPA + H2)** and **React 19 + TypeScript +
   - **Lists:** make ranked or unranked lists with notes per film, add films from any film page, and like other people's lists.
   - **Members & activity:** follow people, see a feed of what they watched, rated, reviewed and listed, and browse members.
   - **Profiles:** four favourite films, bio, stats (films, this year, lists, following, followers), rating spread, and tabs for diary, reviews, films, watchlist, likes, lists and network. Change your name, bio, favourites and password in Settings.
+  - **Sign in with a mobile number:** type an Indian mobile number, get a 6-digit code by text, paste it in; someone new is asked their name and gets an account. Codes are sent by Message Central's VerifyNow (see "Sign in with a mobile number").
   - **Sign in with Google, Facebook, GitHub or Discord** (once their keys are added, see below), or with a username and password. A member can connect several of these in Settings, and accounts made with them can add a password later. Photos from those accounts are used as profile pictures.
   - **Delete account** (Settings) deletes a member and everything they added. The privacy policy is at `/privacy.html`, linked at the bottom of every page.
   - Accounts are stored in the same local H2 database. Passwords are hashed (PBKDF2) and sessions use an HttpOnly cookie.
@@ -54,7 +55,7 @@ DailyCiney runs in the cloud at **https://dailyciney.dpdns.org**, so it stays up
 
 **Copying the PC's data to Neon:** double-click **`move-to-neon.cmd`**. It asks for Neon's connection string (Neon > your project > Connect) and your username (to make you an admin), stops DailyCiney while it copies, and starts it again. It replaces everything in the Neon database; the PC's own database is only read.
 
-Visitors can browse and sign up. Data sources can only be changed by admins (see "Who can change data sources"), and the database console is off. In the cloud nobody is "on this PC", so the owner goes in Render's `DAILYCINEY_ADMINS` setting: a username, or a Google email address, which matches whoever signs in with that Google account (Google must have confirmed the address). Separate several with commas. Those members can always change data sources and choose other admins. For sign-in with Google, Facebook, GitHub or Discord, set the `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (and `FACEBOOK_`, `GITHUB_`, `DISCORD_`) environment variables in Render and register `https://dailyciney.dpdns.org/api/auth/oauth/<provider>/callback` with each provider.
+Visitors can browse and sign up. Data sources can only be changed by admins (see "Who can change data sources"), and the database console is off. In the cloud nobody is "on this PC", so the owner goes in Render's `DAILYCINEY_ADMINS` setting: a username; a Google email address, which matches whoever signs in with that Google account (Google must have confirmed the address); or a mobile number such as `+919876543210`, which matches whoever signs in with a code texted to it. Separate several with commas. Those members can always change data sources and choose other admins. For sign-in with Google, Facebook, GitHub or Discord, set the `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (and `FACEBOOK_`, `GITHUB_`, `DISCORD_`) environment variables in Render and register `https://dailyciney.dpdns.org/api/auth/oauth/<provider>/callback` with each provider.
 
 #### Running it from this PC instead (Cloudflare Tunnel)
 Before the cloud version, the site ran from this PC through a Cloudflare Tunnel called `dailyciney`, which sends visitors to http://localhost:8080 without opening router ports. It's still here if needed; only one of the two should serve the domain at a time.
@@ -97,6 +98,15 @@ Tests use an in-memory database and the starter catalog, so they need no interne
 | `dailyciney.sync.bucket-refresh-cron` | `0 1 0 * * *` | Midnight re-bucketing of films. `-` disables it. |
 | `TMDB_BEARER_TOKEN` / `TMDB_API_KEY` | empty | Optional TMDB credentials (can also be set in the UI). |
 | `DAILYCINEY_AI_MODEL` | `claude-haiku-5-5` | Claude model used for streaming picks when an Anthropic key is set. |
+
+## Sign in with a mobile number
+The sign-in window starts with a mobile number. DailyCiney asks Message Central's **VerifyNow** to text a 6-digit code; the person types or pastes it, and VerifyNow says whether it's right, so DailyCiney never sees or keeps the code. Someone new then says what to call them and gets an account (their username is made from that name; they can change it in Settings).
+
+1. Sign up at [Message Central](https://console.messagecentral.com/) (no card needed; new accounts get free test credit) and open VerifyNow. Its texts use Message Central's own approved template, so no DLT registration is needed.
+2. Set `DAILYCINEY_SMS_CUSTOMER_ID` (the customer ID on the console's home page) and `DAILYCINEY_SMS_PASSWORD` (your Message Central password) in Render's Environment, or in `backend/config/application.yml` on a PC. The phone option appears once both are set.
+3. When the free credit runs out, top up the wallet in the console (about ₹0.10 to ₹0.20 a code), or remove the two settings to hide the phone option.
+
+Limits that protect the credit: one code a minute and five an hour per number, ten an hour per internet address, five wrong tries per code, codes valid for 10 minutes, and at most `DAILYCINEY_SMS_DAILY_LIMIT` (default 50) texts a day for the whole site. Only Indian mobile numbers (+91) are accepted. A member's number is shown only to them, in Settings; Delete account removes it with everything else.
 
 ## Sign in with Google, Facebook, GitHub or Discord
 The buttons stay greyed out (and are hidden in a production build) until you add each provider's keys. Add only the ones you want.

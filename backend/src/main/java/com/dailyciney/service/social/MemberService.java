@@ -62,7 +62,7 @@ public class MemberService {
                         .map(String::strip).filter(x -> x.matches("\\d{1,9}")).map(Integer::valueOf).toList();
         return new MeDto(u.getId(), u.getUsername(), u.getDisplayName(), u.getBio(),
                 SocialMapper.ids(u.getFavoriteMovieIds()), u.getCreatedAt(), u.getAvatarUrl(),
-                u.hasPassword(), connections, u.getRegion(), providers);
+                u.hasPassword(), connections, u.getRegion(), providers, u.getPhone());
     }
 
     /** Saves the member's region and streaming services (TMDB provider ids). */

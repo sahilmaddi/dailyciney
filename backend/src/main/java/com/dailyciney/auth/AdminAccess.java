@@ -22,8 +22,9 @@ import java.util.stream.Collectors;
  * carrying a forwarding header, or addressed to a public host name, don't count as local.
  *
  * <p>In the cloud nobody is "on this computer", so the owner is named in DAILYCINEY_ADMINS (separated by commas):
- * those members can always change Data sources and choose other admins. An entry is a username, or an email address,
- * which matches the member who signs in with the Google account Google has confirmed has that address.
+ * those members can always change Data sources and choose other admins. An entry is a username; an email address,
+ * which matches the member who signs in with the Google account Google has confirmed has that address; or a mobile
+ * number in international form (+919876543210), which matches the member who signs in with a code texted to it.
  */
 @Component
 public class AdminAccess {
@@ -38,6 +39,7 @@ public class AdminAccess {
     public AdminAccess(@Value("${dailyciney.admins:}") String owners, OAuthIdentityRepository identities) {
         this.owners = Arrays.stream(owners == null ? new String[0] : owners.split(","))
                 .map(o -> o.strip().replaceFirst("^@", "").toLowerCase(Locale.ROOT))
+                .map(o -> o.startsWith("+") ? "+" + o.replaceAll("\\D", "") : o) // "+91 98765-43210" -> "+919876543210"
                 .filter(o -> !o.isEmpty())
                 .collect(Collectors.toUnmodifiableSet());
         this.identities = identities;
@@ -47,6 +49,7 @@ public class AdminAccess {
     public boolean isOwner(AppUser user) {
         if (user == null || owners.isEmpty()) return false;
         if (user.getUsername() != null && owners.contains(user.getUsername().toLowerCase(Locale.ROOT))) return true;
+        if (user.getPhone() != null && owners.contains(user.getPhone())) return true;
         if (user.getId() == null || owners.stream().noneMatch(o -> o.contains("@"))) return false;
         // Only Google's verified address counts (OAuthProvider keeps no unverified one); a username can't contain "@".
         return identities.findByUserIdAndProvider(user.getId(), "google")

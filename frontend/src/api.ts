@@ -13,6 +13,9 @@ import type {
   Me,
   OAuthProviderId,
   OAuthProviderInfo,
+  PhoneConfig,
+  PhoneStartResult,
+  PhoneVerifyResult,
   StreamingProviders,
   StreamingRecommendations,
   Member,
@@ -310,6 +313,18 @@ export const api = {
   /** Deletes the account and everything in it. password is needed only when the account has one. */
   deleteAccount(username: string, password?: string): Promise<void> {
     return request<void>('/api/me', json('DELETE', { username, password: password || undefined }));
+  },
+  phoneConfig(): Promise<PhoneConfig> {
+    return request<PhoneConfig>('/api/auth/phone');
+  },
+  phoneStart(phone: string): Promise<PhoneStartResult> {
+    return request<PhoneStartResult>('/api/auth/phone/start', json('POST', { phone }));
+  },
+  phoneVerify(phone: string, code: string): Promise<PhoneVerifyResult> {
+    return request<PhoneVerifyResult>('/api/auth/phone/verify', json('POST', { phone, code }));
+  },
+  phoneFinish(ticket: string, name: string): Promise<Me> {
+    return request<Me>('/api/auth/phone/finish', json('POST', { ticket, name }));
   },
   providers(): Promise<OAuthProviderInfo[]> {
     return request<OAuthProviderInfo[]>('/api/auth/providers');

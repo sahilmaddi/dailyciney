@@ -78,7 +78,7 @@ public class OAuthAccountService {
         OAuthIdentity identity = identityRepository.findByUserIdAndProvider(user.getId(), provider.id())
                 .orElseThrow(() -> ApiException.notFound(provider.label() + " connection"));
         AppUser fresh = userRepository.findById(user.getId()).orElseThrow(ApiException::unauthorized);
-        if (!fresh.hasPassword() && identityRepository.countByUserId(user.getId()) <= 1) {
+        if (!fresh.hasPassword() && fresh.getPhone() == null && identityRepository.countByUserId(user.getId()) <= 1) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "LAST_SIGN_IN_METHOD",
                     "Set a password or connect another account first, so you can still sign in.");
         }
@@ -97,9 +97,14 @@ public class OAuthAccountService {
 
     /** A free username built from the provider username, email or name, e.g. "maddi", "maddi_2". */
     String uniqueUsername(OAuthProvider provider, Profile profile) {
-        String base = slug(profile.usernameHint());
-        if (base.length() < 3) base = slug(profile.displayName());
-        if (base.length() < 3) base = provider.id() + "_member";
+        return uniqueUsername(profile.usernameHint(), profile.displayName(), provider.id() + "_member");
+    }
+
+    /** A free username built from a hint or a name, e.g. "maddi", "maddi_2"; fallback when neither gives one. */
+    String uniqueUsername(String hint, String name, String fallback) {
+        String base = slug(hint);
+        if (base.length() < 3) base = slug(name);
+        if (base.length() < 3) base = fallback;
         if (!userRepository.existsByUsername(base)) return base;
         for (int n = 2; n < 1000; n++) {
             String suffix = "_" + n;

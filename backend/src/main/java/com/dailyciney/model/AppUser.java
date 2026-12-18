@@ -52,6 +52,10 @@ public class AppUser {
     @Column(name = "site_admin")
     private Boolean siteAdmin;
 
+    /** Mobile number used to sign in with a texted code, in international form (+919876543210). */
+    @Column(unique = true, length = 16)
+    private String phone;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getUsername() { return username; }
@@ -75,6 +79,8 @@ public class AppUser {
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     public boolean isSiteAdmin() { return Boolean.TRUE.equals(siteAdmin); }
     public void setSiteAdmin(boolean siteAdmin) { this.siteAdmin = siteAdmin; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
     public String getCalendarToken() { return calendarToken; }
     public void setCalendarToken(String calendarToken) { this.calendarToken = calendarToken; }
 }

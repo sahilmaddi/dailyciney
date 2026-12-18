@@ -223,6 +223,27 @@ export interface Me extends UserRef {
   region?: string | null;
   /** TMDB ids of the member's streaming services. */
   streamingProviders: number[];
+  /** Mobile number they sign in with by text code (+919876543210), if any. */
+  phone?: string | null;
+}
+
+/** Whether sign-in with a texted code is set up on this server. */
+export interface PhoneConfig {
+  enabled: boolean;
+  countryCode: string;
+  codeLength: number;
+}
+
+export interface PhoneStartResult {
+  /** The number as shown, e.g. "+91 ••••• •3210". */
+  sentTo: string;
+  resendAfterSeconds: number;
+}
+
+export interface PhoneVerifyResult {
+  status: 'signed-in' | 'needs-name';
+  me?: Me | null;
+  ticket?: string | null;
 }
 
 export interface StreamingProvider {
