@@ -51,6 +51,9 @@ dailyciney:
     bucket-refresh-cron: "0 1 0 * * *"
     # true: real live data only (starter catalog is just an offline fallback). false: starter catalog, no network.
     boot-live-sync: true
+  # Old addresses (host names, separated by commas) that send visitors on to the same page at DAILYCINEY_PUBLIC_URL,
+  # e.g. dailyciney.dpdns.org after moving to dailyciney.online.
+  redirect-from: ${DAILYCINEY_REDIRECT_FROM:}
   # Members (usernames, separated by commas) who can always change Data sources and choose other admins. Needed in
   # the cloud, where nobody uses DailyCiney "on this computer". Set DAILYCINEY_ADMINS in Render.
   admins: ${DAILYCINEY_ADMINS:}
