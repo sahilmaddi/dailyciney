@@ -7,6 +7,8 @@ import type { AppNotification, AppNotifications } from '../types';
 import { timeAgo } from '../utils';
 
 const POLL_MS = 2 * 60 * 1000;
+// In a background tab, check far less often: each check wakes the database, and the free one sleeps when left alone.
+const HIDDEN_POLL_MS = 30 * 60 * 1000;
 const DESKTOP_KEY = 'dailyciney.alerts.desktop';
 const LAST_SHOWN_KEY = 'dailyciney.alerts.lastShown';
 
@@ -67,13 +69,25 @@ export function NotificationsBell() {
 
   useEffect(() => {
     if (!me) return;
-    poll();
-    const timer = window.setInterval(poll, POLL_MS);
-    const onFocus = () => poll();
+    let last = 0;
+    const check = () => {
+      last = Date.now();
+      poll();
+    };
+    check();
+    const timer = window.setInterval(() => {
+      if (Date.now() - last >= (document.hidden ? HIDDEN_POLL_MS : POLL_MS)) check();
+    }, 30 * 1000);
+    const onFocus = () => check();
+    const onVisible = () => {
+      if (!document.hidden && Date.now() - last >= POLL_MS) check();
+    };
     window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [me, poll]);
 
