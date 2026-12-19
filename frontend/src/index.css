@@ -106,3 +106,18 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #465d60;
 }
+
+/* Rating badge ("7.8 | 92%"). The note naming IMDb and Rotten Tomatoes opens on hover with any pointer: Tailwind's
+   hover variant only applies when the device's main pointer can hover, which touch-screen laptops don't report. */
+.rating-badge:hover .rating-note {
+  display: block;
+}
+/* Phones and tablets can't hover, so the badge names its numbers itself: "IMDb 7.8 | RT 92%". */
+.rating-tag {
+  display: none;
+}
+@media (hover: none) {
+  .rating-tag {
+    display: inline;
+  }
+}

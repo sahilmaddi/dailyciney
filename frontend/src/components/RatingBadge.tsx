@@ -13,7 +13,7 @@ interface RatingBadgeProps {
 /**
  * "7.8 | 92%": the IMDb rating, then the Rotten Tomatoes score. Sits in the top right corner of posters, or next to a
  * title where the poster is too small. A rating that doesn't exist (yet) shows as "N/A". Hovering over it says which
- * number is which.
+ * number is which; on touch screens, which can't hover, the badge reads "IMDb 7.8 | RT 92%" instead.
  */
 export function RatingBadge({ imdb, rt, size = 'md', pending = false, className = '' }: RatingBadgeProps) {
   if (pending) return null;
@@ -26,21 +26,28 @@ export function RatingBadge({ imdb, rt, size = 'md', pending = false, className 
     <span
       role="img"
       aria-label={`IMDb rating ${imdbText}, Rotten Tomatoes ${rtText}`}
-      className={`group/rating z-10 inline-flex shrink-0 cursor-help ${position} ${className}`}
+      className={`rating-badge z-10 inline-flex shrink-0 cursor-help ${position} ${className}`}
     >
       <span
         className={`inline-flex items-center rounded-md bg-black/80 leading-none font-semibold whitespace-nowrap tabular-nums shadow-md ring-1 ring-white/10 backdrop-blur-sm ${sizing}`}
       >
+        {/* Touch screens can't hover, so there the badge names its numbers itself (see .rating-tag in index.css). */}
+        <span className="rating-tag font-bold text-[#f5c518]" aria-hidden="true">
+          IMDb
+        </span>
         <span className={imdb != null ? 'text-[#f5c518]' : 'text-white/60'}>{imdb != null ? imdb.toFixed(1) : 'N/A'}</span>
         <span className="text-white/40" aria-hidden="true">
           |
+        </span>
+        <span className="rating-tag font-bold text-[#ff6a4d]" aria-hidden="true">
+          RT
         </span>
         <span className={rt != null ? (rt >= 60 ? 'text-[#ff6a4d]' : 'text-[#9fd356]') : 'text-white/60'}>{rt != null ? `${rt}%` : 'N/A'}</span>
       </span>
       {/* Which number is which, on hover. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-full right-0 z-30 mt-1.5 hidden min-w-max rounded-lg bg-zinc-950/95 px-2.5 py-2 text-left text-[11.5px] leading-snug font-normal text-zinc-100 shadow-xl ring-1 ring-white/15 group-hover/rating:block"
+        className="rating-note pointer-events-none absolute top-full right-0 z-30 mt-1.5 hidden min-w-max rounded-lg bg-zinc-950/95 px-2.5 py-2 text-left text-[11.5px] leading-snug font-normal text-zinc-100 shadow-xl ring-1 ring-white/15"
       >
         <span className="flex items-baseline justify-between gap-4">
           <span className="font-semibold text-[#f5c518]">IMDb</span>
