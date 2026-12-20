@@ -19,8 +19,11 @@ public class AuthController {
     private final AuthService authService;
     private final MemberService memberService;
     private final FilmSocialService filmSocialService;
+    private final com.dailyciney.auth.VerifyNowClient phoneCodes;
 
-    public AuthController(AuthService authService, MemberService memberService, FilmSocialService filmSocialService) {
+    public AuthController(AuthService authService, MemberService memberService, FilmSocialService filmSocialService,
+                          com.dailyciney.auth.VerifyNowClient phoneCodes) {
+        this.phoneCodes = phoneCodes;
         this.authService = authService;
         this.memberService = memberService;
         this.filmSocialService = filmSocialService;
@@ -28,6 +31,12 @@ public class AuthController {
 
     @PostMapping("/auth/signup")
     public MeDto signUp(@Valid @RequestBody SignUpRequest req, HttpServletResponse response) {
+        // With sign-in by texted code switched on, every new account verifies a mobile number; passwords stay for
+        // members who already have one.
+        if (phoneCodes.enabled()) {
+            throw new com.dailyciney.auth.ApiException(org.springframework.http.HttpStatus.FORBIDDEN, "USE_PHONE",
+                    "New accounts are made with a mobile number. Use \"Sign in\" and enter your number.");
+        }
         return memberService.me(authService.signUp(req.username(), req.displayName(), req.password(), response));
     }
 

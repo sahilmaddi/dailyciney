@@ -491,6 +491,14 @@ function AuthDialog({
             >
               {busy ? 'One moment...' : mode === 'signin' ? 'Sign in' : 'Create account'}
             </button>
+            {phoneOn ? (
+              <p className="mt-4 text-center text-sm text-zinc-400">
+                New here?{' '}
+                <button type="button" onClick={() => setView('phone')} className="font-medium text-amber-300 hover:underline">
+                  Join with your mobile number
+                </button>
+              </p>
+            ) : (
             <p className="mt-4 text-center text-sm text-zinc-400">
               {mode === 'signin' ? 'New here? ' : 'Already have an account? '}
               <button
@@ -504,6 +512,7 @@ function AuthDialog({
                 {mode === 'signin' ? 'Create an account' : 'Sign in'}
               </button>
             </p>
+            )}
             {phoneOn && (
               <p className="mt-2 text-center text-sm text-zinc-400">
                 <button type="button" onClick={() => setView('phone')} className="font-medium text-amber-300 hover:underline">
