@@ -27,4 +27,8 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
     Page<AppUser> search(@Param("q") String likePattern, Pageable pageable);
 
     List<AppUser> findByIdIn(Collection<Long> ids);
+
+    /** Members who joined at or after {@code from} and before {@code to}. */
+    @Query("SELECT COUNT(u) FROM AppUser u WHERE u.createdAt >= :from AND u.createdAt < :to")
+    long countJoined(@Param("from") java.time.Instant from, @Param("to") java.time.Instant to);
 }

@@ -67,7 +67,7 @@ public class PhoneAuthController {
      * The visitor's internet address. Behind a host's proxy (Render) the connection comes from a private address and
      * the proxy adds the real one as the last X-Forwarded-For entry; anything earlier could be made up by the visitor.
      */
-    static String clientAddress(HttpServletRequest request) {
+    public static String clientAddress(HttpServletRequest request) {
         String remote = request.getRemoteAddr();
         String forwarded = request.getHeader("X-Forwarded-For");
         if (forwarded != null && !forwarded.isBlank() && isPrivate(remote)) {

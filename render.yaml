@@ -14,5 +14,8 @@ services:
         sync: false
       - key: DAILYCINEY_PUBLIC_URL
         value: https://dailyciney.dpdns.org
+      # Resend API key for the Monday visit email (see README, "Visit counts and the Monday email").
+      - key: RESEND_API_KEY
+        sync: false
     domains:
       - dailyciney.dpdns.org

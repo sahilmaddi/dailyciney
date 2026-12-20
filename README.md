@@ -186,6 +186,17 @@ Data sources (API keys, syncs, ratings updates) can be changed by anyone using D
 
 The database console (`/h2-console`) is switched off, so the database can't be opened from a browser. To look inside the database while DailyCiney runs only on your PC, set `spring.h2.console.enabled` to `true`.
 
+## Visit counts and the Monday email
+DailyCiney counts visits itself, on the server, with nothing added to the pages (no cookies, no outside analytics). Each time a person's browser opens the site it's counted under a visitor code: a SHA-256 of the internet address and browser name mixed with a secret that changes every Monday (India time) and is deleted when the week ends, so codes can't be turned back into addresses or matched across weeks. Bots, link previews, monitors and prefetches are left out. Rows are deleted after 10 weeks. The tabs only change the part after `#`, which never reaches the server, so it counts page openings, not tab switches.
+
+Every Monday at 9 AM (India time) last week's counts are emailed through [Resend](https://resend.com): visitors, page loads, a day-by-day table, new members, phones vs computers, and which sites or apps linked here. If the site was asleep or Resend failed then, it tries again every half hour that week (up to 6 times).
+
+1. Sign up at Resend and create an API key with **Sending access**.
+2. Set `RESEND_API_KEY` in Render's Environment. The email goes to `DAILYCINEY_REPORT_EMAIL`, or else to the first email address in `DAILYCINEY_ADMINS`.
+3. Until you verify a domain in Resend, mail comes from `onboarding@resend.dev` and can only go to the Resend account's own email address. After verifying one, set `DAILYCINEY_MAIL_FROM` (e.g. `DailyCiney <hello@dailyciney.online>`).
+
+Admins can check the numbers at `/api/admin/visits` (add `?week=2026-12-14` for another week) and send a test email with `POST /api/admin/visits/test-email`. To stop the emails, remove `RESEND_API_KEY`.
+
 ## Troubleshooting
 - **"The file is locked: …\data\dailyciney.mv.db"** — another DailyCiney backend is still running (a second `bootRun` or `java -jar`). Close it first; only one backend can use the database at a time.
 - **Feed says "Could not reach Wikipedia"** — the machine is offline or Wikipedia is blocked. You'll see the starter catalog; run **Sync World + Posters Now** in Global Feeds & Sync once you're back online.

@@ -57,6 +57,14 @@ dailyciney:
   # Members (usernames, separated by commas) who can always change Data sources and choose other admins. Needed in
   # the cloud, where nobody uses DailyCiney "on this computer". Set DAILYCINEY_ADMINS in Render.
   admins: ${DAILYCINEY_ADMINS:}
+  # The Monday visit email (last week's visitors) goes here; empty means the first email address in admins.
+  visits:
+    report-email: ${DAILYCINEY_REPORT_EMAIL:}
+  # Email through Resend (resend.com), turned on by RESEND_API_KEY. Without a domain verified in Resend, mail can only
+  # come from onboarding@resend.dev and go to the Resend account's own address.
+  mail:
+    resend-api-key: ${RESEND_API_KEY:}
+    from: ${DAILYCINEY_MAIL_FROM:DailyCiney <onboarding@resend.dev>}
   auth:
     # The address people open DailyCiney at. Sign-in providers send people back to
     # <public-url>/api/auth/oauth/<provider>/callback, so register exactly that address with each provider.
