@@ -28,6 +28,10 @@ public class AuthSession {
     @Column(nullable = false)
     private Instant expiresAt;
 
+    /** How this session was started: "password", "phone", or a sign-in provider ("google", "github", ...). */
+    @Column(length = 16)
+    private String method;
+
     public Long getId() { return id; }
     public String getTokenHash() { return tokenHash; }
     public void setTokenHash(String tokenHash) { this.tokenHash = tokenHash; }
@@ -36,4 +40,7 @@ public class AuthSession {
     public Instant getCreatedAt() { return createdAt; }
     public Instant getExpiresAt() { return expiresAt; }
     public void setExpiresAt(Instant expiresAt) { this.expiresAt = expiresAt; }
+
+    public String getMethod() { return method; }
+    public void setMethod(String method) { this.method = method; }
 }

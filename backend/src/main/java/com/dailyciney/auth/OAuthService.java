@@ -191,7 +191,7 @@ public class OAuthService {
             };
         }
         LoginResult result = accounts.signIn(p, profile);
-        authService.startSession(result.user(), response);
+        authService.startSession(result.user(), response, p.id());
         return result.created() ? appUrl("welcome", p.id(), null, "settings") : appUrl("signed-in", p.id(), null, back);
     }
 

@@ -181,7 +181,7 @@ public class PhoneAuthService {
         }
         Optional<AppUser> member = users.findByPhone(phone);
         if (member.isPresent()) {
-            auth.startSession(member.get(), response);
+            auth.startSession(member.get(), response, "phone");
             return new VerifyResult(member.get(), null);
         }
         String ticket = token();
@@ -210,7 +210,7 @@ public class PhoneAuthService {
             u.setPhone(t.phone());
             return users.save(u);
         });
-        auth.startSession(user, response);
+        auth.startSession(user, response, "phone");
         return user;
     }
 

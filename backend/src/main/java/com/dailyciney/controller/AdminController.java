@@ -27,6 +27,8 @@ public class AdminController {
 
     public record AdminsRequest(List<String> usernames) {}
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AdminController.class);
+
     private final AdminAccess adminAccess;
     private final AppUserRepository userRepository;
 
@@ -70,6 +72,7 @@ public class AdminController {
                 userRepository.save(u);
             });
         }
+        log.info("Admin log: admins set to {} by {}", wanted, user == null ? "this computer" : "@" + user.getUsername());
         AppUser fresh = user == null ? null : userRepository.findById(user.getId()).orElse(null);
         return dto(request, fresh);
     }
@@ -79,7 +82,7 @@ public class AdminController {
         List<String> admins = canManage
                 ? userRepository.findBySiteAdminTrueOrderByUsernameAsc().stream().map(AppUser::getUsername).toList()
                 : List.of();
-        boolean admin = user != null && (user.isSiteAdmin() || adminAccess.isOwner(user));
+        boolean admin = user != null && (user.isSiteAdmin() || adminAccess.isOwnerNow(request, user));
         return new AccessDto(canManage, adminAccess.isLocal(request), admin, admins);
     }
 }

@@ -24,6 +24,9 @@ import java.util.Map;
 @RequestMapping("/api")
 public class SyncController {
 
+    private static final org.slf4j.Logger auditLog = org.slf4j.LoggerFactory.getLogger("com.dailyciney.AdminLog");
+
+
     private final TmdbGlobalSyncService tmdbSyncService;
     private final WikidataGlobalSyncService wikidataSyncService;
     private final WikipediaGlobalSyncService wikipediaSyncService;
@@ -141,6 +144,7 @@ public class SyncController {
     public SettingsDto updateSettings(@RequestBody UpdateSettingsRequest req, HttpServletRequest request,
                                       @AuthUser(required = false) AppUser user) {
         adminAccess.require(request, user);
+        auditLog.info("Admin log: Data sources changed by {}", user == null ? "this computer" : "@" + user.getUsername());
         AppSettings settings = appSettingsRepository.findById(1L).orElseGet(() -> {
             AppSettings s = new AppSettings();
             s.setId(1L);

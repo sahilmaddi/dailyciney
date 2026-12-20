@@ -186,6 +186,14 @@ public class AuthService {
         return user;
     }
 
+    /** How the current session was started ("password", "phone", "google", ...); empty when signed out. */
+    public Optional<String> sessionMethod(HttpServletRequest request) {
+        return readToken(request)
+                .flatMap(token -> sessionRepository.findByTokenHash(sha256(token)))
+                .filter(s -> s.getExpiresAt().isAfter(Instant.now()))
+                .map(s -> s.getMethod() == null ? "password" : s.getMethod());
+    }
+
     @Scheduled(cron = "0 17 3 * * *")
     @Transactional
     public void purgeExpiredSessions() {
@@ -197,6 +205,11 @@ public class AuthService {
     }
 
     public void startSession(AppUser user, HttpServletResponse response) {
+        startSession(user, response, "password");
+    }
+
+    /** method: how the person proved who they are ("password", "phone", or a provider id such as "google"). */
+    public void startSession(AppUser user, HttpServletResponse response, String method) {
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
@@ -204,6 +217,7 @@ public class AuthService {
         session.setUser(user);
         session.setTokenHash(sha256(token));
         session.setExpiresAt(Instant.now().plus(SESSION_LENGTH));
+        session.setMethod(method);
         sessionRepository.save(session);
         ResponseCookie cookie = ResponseCookie.from(COOKIE, token)
                 .httpOnly(true)
