@@ -5,6 +5,9 @@ import '@fontsource-variable/big-shoulders-display';
 import '@fontsource-variable/instrument-sans';
 import './index.css';
 import App from './App';
+import { initAnalytics } from './analytics';
+
+initAnalytics();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
