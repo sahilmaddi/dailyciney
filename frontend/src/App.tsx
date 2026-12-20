@@ -287,6 +287,18 @@ function Shell() {
         <a href="/privacy.html" className="hover:text-zinc-300">
           Privacy
         </a>
+        <p className="mx-auto mt-3 max-w-xl">
+          Film data and images from{' '}
+          <a
+            href="https://www.themoviedb.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-zinc-300"
+          >
+            TMDB
+          </a>
+          . This product uses the TMDB API but is not endorsed or certified by TMDB.
+        </p>
         {syncState?.message && <p className="mt-2">{syncState.message}</p>}
       </footer>
 
