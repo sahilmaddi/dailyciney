@@ -78,6 +78,36 @@ export interface MovieDetail extends MovieSummary {
   releaseStatusAt?: string | null;
 }
 
+/** Shows on sale at the ticket site (Kursi). */
+export interface TicketShow {
+  venue: string;
+  city: string;
+  startsAt: string;
+  fromPrice: number;
+  bookUrl: string;
+}
+
+export interface TicketEvent {
+  id: string;
+  title: string;
+  category: string;
+  language?: string | null;
+  certificate?: string | null;
+  durationMinutes?: number | null;
+  about?: string | null;
+  posterUrl?: string | null;
+  tmdbId?: number | null;
+  sample: boolean;
+  shows: TicketShow[];
+}
+
+export interface Tickets {
+  status: 'OFF' | 'OK' | 'WAITING';
+  myTicketsUrl: string | null;
+  demoPayments: boolean;
+  events: TicketEvent[];
+}
+
 export interface PagedResponse<T> {
   content: T[];
   totalElements: number;

@@ -43,6 +43,7 @@ import type {
   StreamingCatalog,
   TitleKind,
   TitleRatingsResponse,
+  Tickets,
 } from './types';
 
 export interface MovieQueryParams {
@@ -112,6 +113,15 @@ const json = (method: string, body?: unknown): RequestInit => ({
 const enc = encodeURIComponent;
 
 export const api = {
+  /** Whether this site has a ticket site to list. */
+  ticketsConfig(): Promise<{ enabled: boolean }> {
+    return request<{ enabled: boolean }>('/api/tickets/config');
+  },
+  /** Shows on sale. forFilm: an older list will do. */
+  tickets(forFilm = false): Promise<Tickets> {
+    return request<Tickets>(`/api/tickets${forFilm ? '?film=true' : ''}`);
+  },
+
   listMovies(params: MovieQueryParams): Promise<PagedResponse<MovieSummary>> {
     const qs = new URLSearchParams();
     if (params.ids && params.ids.length > 0) qs.set('ids', params.ids.join(','));

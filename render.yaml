@@ -17,5 +17,8 @@ services:
       # Resend API key for the Monday visit email (see README, "Visit counts and the Monday email").
       - key: RESEND_API_KEY
         sync: false
+      # Address of the ticket site (Kursi). Empty: no Tickets section (see README, "Tickets").
+      - key: DAILYCINEY_TICKETS_URL
+        sync: false
     domains:
       - dailyciney.dpdns.org

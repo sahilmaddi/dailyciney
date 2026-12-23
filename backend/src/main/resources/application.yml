@@ -65,6 +65,9 @@ dailyciney:
   mail:
     resend-api-key: ${RESEND_API_KEY:}
     from: ${DAILYCINEY_MAIL_FROM:DailyCiney <onboarding@resend.dev>}
+  # The ticket site (Kursi) whose shows fill the Tickets section. Empty: no Tickets section.
+  tickets:
+    url: ${DAILYCINEY_TICKETS_URL:}
   auth:
     # The address people open DailyCiney at. Sign-in providers send people back to
     # <public-url>/api/auth/oauth/<provider>/callback, so register exactly that address with each provider.

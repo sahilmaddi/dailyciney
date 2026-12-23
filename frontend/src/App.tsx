@@ -18,6 +18,7 @@ import { ProfilePage } from './components/social/ProfilePage';
 import { ReviewPage } from './components/social/ReviewPage';
 import { SettingsPage } from './components/social/SettingsPage';
 import { StreamingPage } from './components/streaming/Streaming';
+import { TicketsPage } from './components/tickets/TicketsPage';
 import { RegionPicker, RegionProvider, useRegion } from './region';
 import { filmPath, go, memberPath, useRoute } from './router';
 import type { GlobalStats, SyncState } from './types';
@@ -27,6 +28,7 @@ const NAV: { id: string; label: string }[] = [
   { id: 'calendar', label: 'Calendar' },
   { id: 'browse', label: 'Browse' },
   { id: 'streaming', label: 'Streaming' },
+  { id: 'tickets', label: 'Tickets' },
   { id: 'lists', label: 'Lists' },
   { id: 'activity', label: 'Activity' },
   { id: 'watchlist', label: 'Watchlist' },
@@ -58,6 +60,13 @@ function Shell() {
   const [refreshToken, setRefreshToken] = useState(0);
   const [dataModalOpen, setDataModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
+
+  const [ticketsOn, setTicketsOn] = useState(false);
+  const nav = ticketsOn ? NAV : NAV.filter((n) => n.id !== 'tickets');
+
+  useEffect(() => {
+    api.ticketsConfig().then((c) => setTicketsOn(c.enabled)).catch(() => setTicketsOn(false));
+  }, []);
 
   const todayIso = useMemo(() => stats?.today ?? localTodayIso(), [stats?.today]);
 
@@ -170,6 +179,9 @@ function Shell() {
     case 'streaming':
       content = <StreamingPage tab={route.param} onOpenDataSources={() => setDataModalOpen(true)} />;
       break;
+    case 'tickets':
+      content = <TicketsPage />;
+      break;
     default:
       content = (
         <HomeView
@@ -198,13 +210,13 @@ function Shell() {
       </a>
 
       <header className="sticky top-0 z-30 border-b border-zinc-800/70 bg-zinc-950/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-4 px-4 sm:px-6 lg:gap-8">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-4 px-4 sm:px-6 lg:gap-3 xl:gap-5 2xl:gap-8">
           <button type="button" onClick={() => go('home')} className="font-display text-[28px] leading-none font-extrabold tracking-wide text-zinc-50">
             DailyCiney
           </button>
 
-          <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
-            {NAV.map((v) => (
+          <nav aria-label="Main" className="hidden items-center lg:flex 2xl:gap-0.5">
+            {nav.map((v) => (
               <NavButton key={v.id} active={activeNav === v.id} onClick={() => go(v.id)}>
                 {v.label}
                 {v.id === 'watchlist' && auth.watchlist.length > 0 && (
@@ -245,7 +257,7 @@ function Shell() {
 
         <nav aria-label="Main" className="flex items-center gap-1 overflow-x-auto px-3 pb-2 lg:hidden">
           <RegionPicker countries={stats?.topCountries ?? []} className="inline-flex shrink-0 sm:hidden" />
-          {NAV.map((v) => (
+          {nav.map((v) => (
             <NavButton key={v.id} active={activeNav === v.id} onClick={() => go(v.id)}>
               {v.label}
               {v.id === 'watchlist' && auth.watchlist.length > 0 && <span className="ml-1 tabular">({auth.watchlist.length})</span>}
@@ -355,7 +367,7 @@ function AccountMenu() {
         <button type="button" onClick={() => openAuth('signin')} className="rounded-full px-3 py-1.5 text-sm whitespace-nowrap text-zinc-200 hover:bg-zinc-900">
           Sign in
         </button>
-        <button type="button" onClick={() => openAuth('signup')} className="hidden rounded-full bg-zinc-100 px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-zinc-950 hover:bg-white sm:inline-block">
+        <button type="button" onClick={() => openAuth('signup')} className="hidden rounded-full bg-zinc-100 px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-zinc-950 hover:bg-white sm:inline-block lg:hidden xl:inline-block">
           Create account
         </button>
       </div>
@@ -423,7 +435,7 @@ function NavButton({ active, onClick, children }: { active: boolean; onClick: ()
       type="button"
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      className={`inline-flex shrink-0 items-center rounded-full px-3.5 py-1.5 text-sm transition ${
+      className={`inline-flex shrink-0 items-center rounded-full px-3.5 py-1.5 text-sm transition lg:px-2 xl:px-2.5 2xl:px-3.5 ${
         active ? 'bg-zinc-800 font-medium text-zinc-50' : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
       }`}
     >

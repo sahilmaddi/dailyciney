@@ -4,6 +4,7 @@ import { api } from '../../api';
 import { useAuth } from '../../auth';
 import { regionLabel, useRegion } from '../../region';
 import { go, memberPath } from '../../router';
+import { BookFilm } from '../tickets/TicketsPage';
 import type { FilmChange, MovieDetail, Trailer } from '../../types';
 import { addDays, daysBetween, fullDayLabel, timeAgo } from '../../utils';
 
@@ -71,6 +72,13 @@ export function FilmLinks({ movie, todayIso }: { movie: MovieDetail; todayIso: s
             <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
             Tickets
           </span>
+          {where === 'IN' && (
+            <BookFilm
+              title={movie.title}
+              tmdbId={movie.tmdbId}
+              className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-amber-300"
+            />
+          )}
           <a className={pill} href={showtimes} target="_blank" rel="noopener noreferrer">
             Showtimes near you
             <ExternalLink className="h-3 w-3 text-zinc-400" aria-hidden="true" />

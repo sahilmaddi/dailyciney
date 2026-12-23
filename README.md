@@ -100,6 +100,14 @@ Tests use an in-memory database and the starter catalog, so they need no interne
 | `TMDB_BEARER_TOKEN` / `TMDB_API_KEY` | empty | Optional TMDB credentials (can also be set in the UI). |
 | `DAILYCINEY_AI_MODEL` | `claude-haiku-5-5` | Claude model used for streaming picks when an Anthropic key is set. |
 
+## Tickets
+The Tickets section lists movies, concerts, comedy, sport and theatre on sale at **Kursi**, the ticket site with a 3D view from every seat. Choosing a time opens Kursi, where people pick seats and pay through Razorpay; a "Back to DailyCiney" link brings them back. Films in cinemas also get a "Pick seats in 3D" button on their page when Kursi sells them (matched by TMDB number, or by title).
+
+1. Put Kursi online first (its own README says how) and set its `PARTNER_URL` to DailyCiney's address followed by `/#tickets`.
+2. Set `DAILYCINEY_TICKETS_URL` to Kursi's address in Render's Environment, or in `backend/config/application.yml` (`dailyciney.tickets.url`) on a PC. Until then the section stays hidden.
+
+DailyCiney only reads Kursi's public list of shows. Seats, payments and buyers' details stay in Kursi, so there is one set of seats for both sites. The Tickets page uses a list up to a minute old and film pages one up to six hours old, so that browsing films doesn't use up Render's free hours by keeping Kursi awake.
+
 ## Sign in with a mobile number
 The sign-in window starts with a mobile number. DailyCiney asks Message Central's **VerifyNow** to text a 6-digit code; the person types or pastes it, and VerifyNow says whether it's right, so DailyCiney never sees or keeps the code. Someone new then says what to call them and gets an account (their username is made from that name; they can change it in Settings).
 
