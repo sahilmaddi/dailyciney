@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { CalendarPlus, ExternalLink, History, Play, Ticket, Undo2 } from 'lucide-react';
+import { CalendarPlus, ExternalLink, History, Play, Ticket, Tv, Undo2 } from 'lucide-react';
 import { api } from '../../api';
 import { useAuth } from '../../auth';
 import { regionLabel, useRegion } from '../../region';
 import { go, memberPath } from '../../router';
 import { BookFilm } from '../tickets/TicketsPage';
-import type { FilmChange, MovieDetail, Trailer } from '../../types';
+import { openHref, shortServiceName } from '../streaming/parts';
+import type { FilmChange, MovieDetail, StreamingPlatform, Trailer } from '../../types';
 import { addDays, daysBetween, fullDayLabel, timeAgo } from '../../utils';
 
 const STAND_INS = ['US', 'GB'];
@@ -34,12 +35,49 @@ export function localRelease(movie: MovieDetail, region: string): { date: string
 const pill =
   'inline-flex items-center gap-1.5 rounded-full bg-zinc-800/90 px-3 py-1.5 text-xs font-medium text-zinc-100 ring-1 ring-zinc-700 hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-amber-400';
 
-/** Ticket links while a film is in cinemas (or opening within a week), and "Add to Google Calendar" before it opens. */
+/** Where to stream the film or, if it isn't streaming, ticket links while it's in cinemas (or opening within a week); and "Add to Google Calendar" before it opens. */
 export function FilmLinks({ movie, todayIso }: { movie: MovieDetail; todayIso: string }) {
   const { region, detected } = useRegion();
   const where = region || detected;
+  const [services, setServices] = useState<StreamingPlatform[]>([]);
+  useEffect(() => {
+    let active = true;
+    setServices([]);
+    if (movie.tmdbId && where) {
+      api
+        .onStreaming(where, [movie.tmdbId])
+        .then((r) => active && setServices(r.items[0]?.platforms ?? []))
+        .catch(() => undefined);
+    }
+    return () => {
+      active = false;
+    };
+  }, [movie.tmdbId, where]);
+  // One button per service: "Netflix" and "Netflix Standard with Ads" are the same place.
+  const watch = services.filter((p, i) => services.findIndex((q) => shortServiceName(q.name) === shortServiceName(p.name)) === i).slice(0, 4);
   if (movie.releaseStatus === 'POSTPONED') return null;
   const local = localRelease(movie, where);
+  const watchLinks = movie.tmdbId && watch.length > 0 && (
+    <>
+      <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
+        <Tv className="h-3.5 w-3.5" aria-hidden="true" />
+        Streaming now
+      </span>
+      {watch.map((p) => (
+        <a
+          key={p.id}
+          href={openHref('movie', movie.tmdbId!, p.id, where, movie.title)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-amber-300"
+        >
+          Watch on {shortServiceName(p.name)}
+          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+        </a>
+      ))}
+    </>
+  );
+  if (watchLinks) return <div className="mt-4 flex flex-wrap items-center gap-2">{watchLinks}</div>;
   if (!local) return null;
   const sinceOpening = daysBetween(local.date, todayIso);
   const inCinemas = sinceOpening >= -7 && sinceOpening <= 45;

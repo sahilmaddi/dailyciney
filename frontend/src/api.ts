@@ -44,6 +44,7 @@ import type {
   TitleKind,
   TitleRatingsResponse,
   Tickets,
+  OnStreaming,
 } from './types';
 
 export interface MovieQueryParams {
@@ -113,6 +114,10 @@ const json = (method: string, body?: unknown): RequestInit => ({
 const enc = encodeURIComponent;
 
 export const api = {
+  /** The services streaming these films (TMDB ids) in a region. */
+  onStreaming(region: string, tmdbIds: number[]): Promise<OnStreaming> {
+    return request<OnStreaming>(`/api/streaming/on?region=${enc(region)}&ids=${tmdbIds.join(',')}`);
+  },
   /** Whether this site has a ticket site to list. */
   ticketsConfig(): Promise<{ enabled: boolean }> {
     return request<{ enabled: boolean }>('/api/tickets/config');

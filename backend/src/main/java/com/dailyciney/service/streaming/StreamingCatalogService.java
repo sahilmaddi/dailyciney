@@ -7,6 +7,8 @@ import com.dailyciney.dto.StreamingDtos.LanguageDto;
 import com.dailyciney.dto.StreamingDtos.LeavingDto;
 import com.dailyciney.dto.StreamingDtos.LeavingItemDto;
 import com.dailyciney.dto.StreamingDtos.LeavingServiceDto;
+import com.dailyciney.dto.StreamingDtos.OnStreamingDto;
+import com.dailyciney.dto.StreamingDtos.OnStreamingItemDto;
 import com.dailyciney.dto.StreamingDtos.PlatformDto;
 import com.dailyciney.dto.StreamingDtos.ProviderDto;
 import com.dailyciney.dto.StreamingDtos.RatingsDto;
@@ -238,6 +240,27 @@ public class StreamingCatalogService {
                 poster.startsWith("/") ? "https://image.tmdb.org/t/p/w342" + poster : null,
                 votes > 0 ? Math.round(r.path("vote_average").asDouble(0) * 10) / 10.0 : null,
                 imdbId, null, null, null, imdbId != null, platforms, watchUrl, null);
+    }
+
+    /** Which of these films are on a streaming service in the region (rent and buy don't count). Up to 60 TMDB ids. */
+    public OnStreamingDto onStreaming(String regionRaw, List<Long> ids) {
+        String region = StreamingService.normRegion(regionRaw);
+        if (!streaming.hasTmdb()) return new OnStreamingDto("NEEDS_TMDB_KEY", region, List.of());
+        List<Future<OnStreamingItemDto>> jobs = ids.stream().distinct().limit(60).map(id -> pool.submit(() -> {
+            JsonNode here = streaming.tmdb("/movie/" + id + "/watch/providers", PROVIDERS_TTL).path("results").path(region);
+            String link = here.path("link").asText("");
+            return new OnStreamingItemDto(id, platforms(here, region), link.startsWith("https://") ? link
+                    : "https://www.themoviedb.org/movie/" + id + "/watch?locale=" + region);
+        })).toList();
+        List<OnStreamingItemDto> items = new ArrayList<>();
+        for (Future<OnStreamingItemDto> job : jobs) {
+            try {
+                items.add(job.get(20, TimeUnit.SECONDS));
+            } catch (Exception e) {
+                job.cancel(true);
+            }
+        }
+        return new OnStreamingDto("OK", region, items);
     }
 
     /** The services that stream it in the region (subscription, free or with ads), most prominent first. */

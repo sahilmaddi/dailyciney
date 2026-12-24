@@ -579,6 +579,12 @@ export interface StreamingPlatform {
   access: 'subscription' | 'free' | 'ads';
 }
 
+export interface OnStreaming {
+  status: 'OK' | 'NEEDS_TMDB_KEY';
+  region: string;
+  items: { tmdbId: number; platforms: StreamingPlatform[]; watchUrl: string }[];
+}
+
 export interface StreamingLanguage {
   code: string;
   name: string;

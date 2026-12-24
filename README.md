@@ -108,6 +108,8 @@ The Tickets section lists movies, concerts, comedy, sport and theatre on sale at
 
 DailyCiney only reads Kursi's public list of shows. Seats, payments and buyers' details stay in Kursi, so there is one set of seats for both sites. The Tickets page uses a list up to a minute old and film pages one up to six hours old, so that browsing films doesn't use up Render's free hours by keeping Kursi awake.
 
+**Streaming first:** when a film is on a streaming service in your region (subscription, free or with ads), its page shows "Watch on …" instead of ticket links. `/api/streaming/on?region=IN&ids=1,2` gives the same answer to Kursi, which then doesn't sell that film.
+
 ## Sign in with a mobile number
 The sign-in window starts with a mobile number. DailyCiney asks Message Central's **VerifyNow** to text a 6-digit code; the person types or pastes it, and VerifyNow says whether it's right, so DailyCiney never sees or keeps the code. Someone new then says what to call them and gets an account (their username is made from that name; they can change it in Settings).
 

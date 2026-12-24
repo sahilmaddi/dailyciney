@@ -5,6 +5,7 @@ import com.dailyciney.dto.SocialDtos.MeDto;
 import com.dailyciney.dto.SocialDtos.StreamingPrefsRequest;
 import com.dailyciney.dto.StreamingDtos.CatalogDto;
 import com.dailyciney.dto.StreamingDtos.LeavingDto;
+import com.dailyciney.dto.StreamingDtos.OnStreamingDto;
 import com.dailyciney.dto.StreamingDtos.OttDto;
 import com.dailyciney.dto.StreamingDtos.ProvidersDto;
 import com.dailyciney.dto.StreamingDtos.RatingsDto;
@@ -75,6 +76,13 @@ public class StreamingController {
                 .cacheControl(CacheControl.noStore())
                 .header("X-DailyCiney-Link", link.how())
                 .build();
+    }
+
+    /** Which films are on a streaming service in the region. ids: comma-separated TMDB film ids (up to 60). */
+    @GetMapping("/streaming/on")
+    public OnStreamingDto on(@RequestParam(defaultValue = "IN") String region, @RequestParam(defaultValue = "") String ids) {
+        return catalogService.onStreaming(region, Arrays.stream(ids.split(",")).map(String::strip)
+                .filter(s -> s.matches("\\d{1,9}")).map(Long::valueOf).limit(60).toList());
     }
 
     /** What's leaving streaming services in the region soon (needs a Streaming Availability key). */

@@ -73,6 +73,12 @@ public final class StreamingDtos {
 
     public record LanguageDto(String code, String name) {}
 
+    /** The services streaming one film in the region (empty: none that TMDB knows of). */
+    public record OnStreamingItemDto(long tmdbId, List<PlatformDto> platforms, String watchUrl) {}
+
+    /** Films TMDB couldn't be asked about are left out. status: OK or NEEDS_TMDB_KEY. */
+    public record OnStreamingDto(String status, String region, List<OnStreamingItemDto> items) {}
+
     /** A film or series on streaming in a region. kind is movie or tv. */
     public record CatalogItemDto(
             String kind,
